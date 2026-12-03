@@ -1,327 +1,567 @@
-<html>
-    <head>
-        <title>Cyberkongz Custom PFP</title>
-    </head>
-    <body>
-        <h1>Cyberkongz Custom PFP</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CyberKongz Custom PFP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #141821;
+    --panel-2: #1b2030;
+    --line: #262c3d;
+    --text: #e8ecf4;
+    --muted: #8a93a8;
+    --accent: #7cff4f;
+    --accent-ink: #0b0d12;
+    --evo: #c77dff;
+    --warn: #ffb547;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(124,255,79,.10), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(199,125,255,.10), transparent 60%),
+      var(--bg);
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  h1 { font: 400 18px/1.4 "Press Start 2P", monospace; margin: 0; letter-spacing: .5px; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+  .search { display: flex; gap: 8px; align-items: center; }
+  .search input {
+    width: 140px; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font: 600 15px Inter, sans-serif; outline: none;
+  }
+  .search input:focus { border-color: var(--accent); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 16px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text); font: 600 14px Inter, sans-serif; cursor: pointer;
+    transition: transform .08s, border-color .15s, background .15s;
+  }
+  .btn:hover { border-color: #3a4359; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.05); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
+
+  /* preview */
+  .stage { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: #0e1118; }
+  .stage canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .stage .loading {
+    position: absolute; inset: 0; display: grid; place-items: center; background: rgba(11,13,18,.55);
+    font: 400 11px "Press Start 2P", monospace; color: var(--accent); opacity: 0; pointer-events: none; transition: opacity .15s;
+  }
+  .stage.busy .loading { opacity: 1; }
+  .stage .err { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 30px; color: var(--warn); }
+  .stage.error .err { display: grid; }
+
+  .meta { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 16px 2px 4px; flex-wrap: wrap; }
+  .meta h2 { margin: 0; font-size: 20px; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .badge.green { color: var(--accent); border-color: rgba(124,255,79,.35); }
+  .badge.evo { color: var(--evo); border-color: rgba(199,125,255,.4); }
+  .badge.warn { color: var(--warn); border-color: rgba(255,181,71,.4); }
+  .links a { color: var(--muted); font-size: 13px; text-decoration: none; margin-left: 12px; }
+  .links a:hover { color: var(--text); }
+
+  .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .actions .btn { flex: 1; min-width: 150px; }
+  .progress { height: 4px; border-radius: 4px; background: var(--panel-2); overflow: hidden; margin-top: 10px; display: none; }
+  .progress.on { display: block; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .1s; }
+  .progress-label { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 18px; }
+
+  /* version switcher */
+  .versions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .version {
+    display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; cursor: pointer;
+    border: 2px solid var(--line); background: var(--panel-2); text-align: left; color: var(--text); font: inherit;
+  }
+  .version img { width: 52px; height: 52px; border-radius: 6px; image-rendering: pixelated; background: #0e1118; flex: none; }
+  .version b { display: block; font-size: 14px; }
+  .version small { color: var(--muted); font-size: 12px; }
+  .version.active { border-color: var(--accent); }
+  .version.active.is-evo { border-color: var(--evo); }
+  .version:disabled { opacity: .4; cursor: not-allowed; }
+  .versions.hidden { display: none; }
+
+  /* controls */
+  .section { margin-bottom: 20px; }
+  .section:last-child { margin-bottom: 0; }
+  .section h3 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); font-weight: 600; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+  .chip { position: relative; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip label {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 9px; cursor: pointer;
+    border: 2px solid var(--line); border-radius: 10px; background: var(--panel-2); font-size: 12px; font-weight: 500; text-align: center;
+    transition: border-color .12s, background .12s;
+  }
+  .chip label:hover { border-color: #3a4359; }
+  .chip input:checked + label { border-color: var(--accent); background: rgba(124,255,79,.07); }
+  .chip input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip .thumb { width: 56px; height: 56px; border-radius: 6px; background: #0e1118 center/cover no-repeat; image-rendering: pixelated; display: grid; place-items: center; color: var(--muted); font-size: 18px; }
+  .chip .tag { position: absolute; top: 6px; right: 6px; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 6px; background: var(--evo); color: #1a0d26; }
+
+  .traits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .trait { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .trait small { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; }
+  .trait span { font-weight: 600; font-size: 13px; }
+  .trait.evo small { color: var(--evo); }
+  .empty { color: var(--muted); font-size: 13px; }
+
+  footer { margin-top: 28px; color: var(--muted); font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>CYBERKONGZ <span>PFP</span> LAB</h1>
+      <div class="sub">Genesis #1–1000 · Baby &amp; Evo #1001–4000. Choose the original or evolved art, then dress it up.</div>
+    </div>
+    <form class="search" id="searchForm">
+      <input type="number" id="kongId" min="1" max="4000" value="810" aria-label="Kong ID" />
+      <button class="btn primary" type="submit">Load</button>
+      <button class="btn" type="button" id="randomBtn" title="Random Kong">🎲</button>
+    </form>
+  </header>
+
+  <div class="grid">
+    <!-- Preview -->
+    <div class="card">
+      <div class="versions hidden" id="versions">
+        <button class="version" id="vOriginal" data-version="original" type="button">
+          <img alt="" id="thumbOriginal" crossorigin="anonymous" />
+          <div><b>Original</b><small>Baby art</small></div>
+        </button>
+        <button class="version is-evo" id="vEvolved" data-version="evolved" type="button">
+          <img alt="" id="thumbEvolved" crossorigin="anonymous" />
+          <div><b>Evolved</b><small id="evoSub">Evo art</small></div>
+        </button>
+      </div>
+
+      <div class="stage busy" id="stage">
+        <canvas id="canvas" width="680" height="680"></canvas>
+        <div class="loading">LOADING…</div>
+        <div class="err" id="errMsg">Couldn't load this Kong.</div>
+      </div>
+
+      <div class="meta">
         <div>
-            <span>ID:</span><input type="number" id="id" value="810" /><button id="btn">Refresh Image</button><button id="download">Download Image</button><br/>
-            <div>
-                <span>GIF Options:</span><br/>
-                <input type="radio" name="gif_option" id="gif_none" value="none" checked />
-                <label for="gif_none">None</label><br/>
-
-                <input type="radio" name="gif_option" id="gif_shades" value="shades" />
-                <label for="gif_shades">Animated Shades</label><br/>
-
-                <input type="radio" name="gif_option" id="gif_vr" value="vr" />
-                <label for="gif_vr">VR Shades</label><br/>
-
-                <button id="download_gif">Download GIF</button>
-                <span id="gif_progress" style="margin-left: 10px; font-weight: bold;"></span>
-            </div>
-            <br/>
-            <div>
-                <span>Santa:</span>
-                <br/>
-                <input type="checkbox" id="santa_hat" />
-                <label for="santa_hat">Santa Hat</label><br/>
-                <input type="checkbox" id="santa_coat" />
-                <label for="santa_coat">Santa Coat</label><br/>
-            </div>
-            <div>
-                <span>Suit:</span>
-                <br/>
-                <input type="checkbox" id="suit" />
-                <label for="suit">Suit Black Tie:</label><br/>
-                <input type="checkbox" id="suit_red_tie" />
-                <label for="suit_red_tie">Suit Red Tie</label><br/>
-                <input type="checkbox" id="suit_purple_tie" />
-                <label for="suit_purple_tie">Suit Purple Tie</label><br/>
-                <input type="checkbox" id="suit_green_tie" />
-                <label for="suit_green_tie">Suit Green Tie</label>
-            </div>
-            <div>
-                <span>Glasses:</span><br/>
-                <input type="checkbox" id="rainbow_glass" />
-                <label for="rainbow_glass">Rainbow Glass</label><br/>
-                <input type="checkbox" id="vr_glass" />
-                <label for="vr_glass">VR Shades</label><br/>
-            </div>
-            <div>
-                <span>Hats:</span>
-                <br/>
-                <input type="checkbox" id="mcd" />
-                <label for="mcd">McDonald's Hat</label><br/>
-                <input type="checkbox" id="kfc" />
-                <label for="kfc">KFC Hat</label><br/>
-            </div>
-            
-            <div>
-                <img id="image" style="width: 680px;height: 680px;" src="https://cyberkongz.fra1.cdn.digitaloceanspaces.com/site/assets/images/genesis/810.png" />
-                <canvas id="myCanvas" width="680" height="680" style="display:none;"></canvas>
-            </div>
+          <h2 id="kongName">—</h2>
+          <div class="badges" id="badges"></div>
         </div>
-        <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+        <div class="links" id="links"></div>
+      </div>
 
-        <!-- ✅ Load gif.js -->
-        <script src="https://cdn.jsdelivr.net/npm/gif.js.optimized/dist/gif.min.js"></script>
-        <script>
-            window.addEventListener('load', function () {
-                if (typeof GIF !== 'undefined') {
-                    GIF.prototype.workerScript = 'https://cdn.jsdelivr.net/npm/gif.js.optimized/dist/gif.worker.js';
-                } else {
-                    console.error("GIF.js failed to load.");
-                }
-            });
-        </script>
-        <script>
-            // $(document).ready(function(){
-            $(window).on('load', function () {
-                const base_url = "https://cyberkongz-custom-pfp.vercel.app/"
-                const santa_coat_image = base_url + "Santa_Coat.png";
-                const santa_hat_image = base_url + "Santa_Hat.png";
-                const suit_image = base_url + "Kongz-Suit.png";
-                const rainbow_glass_image = base_url + "rainbow_glass.png";
-                const vr_glass_image = base_url + "/vr/RainbowVR1.png";
-                const suit_red_tie_image = base_url + "bebe_suit_red_tie.png";
-                const suit_purple_tie_image = base_url + "bebe_suit_purple_tie.png";
-                const suit_green_tie_image = base_url + "bebe_suit_green_tie.png";
-                const mcd_image = base_url + "McD.png";
-                const kfc_image = base_url + "RedHat.png";
+      <div class="actions">
+        <button class="btn primary" id="downloadPng">⬇ Download PNG</button>
+        <button class="btn" id="downloadGif" disabled title="Choose animated eyewear to enable">⬇ Download GIF</button>
+      </div>
+      <div class="progress" id="progress"><i></i></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
 
-                function drawImage() {
-                    var id = $('#id').val();
-                    var url = "https://cyberkongz.fra1.cdn.digitaloceanspaces.com/site/assets/images/";
-                    if (id < 1000) {
-                        url += "genesis/";
-                    } else {
-                        url += "baby/";
-                    }
-                    url += id + ".png"; // Final image URL
+    <!-- Controls -->
+    <div class="card">
+      <div id="controls"></div>
+      <div class="section">
+        <h3>Traits</h3>
+        <div class="traits" id="traits"><div class="empty">Load a Kong to see its traits.</div></div>
+      </div>
+    </div>
+  </div>
 
-                    var is_santa_coat = $('#santa_coat').is(':checked');
-                    var is_santa_hat = $('#santa_hat').is(':checked');
-                    var is_suit = $('#suit').is(':checked');
-                    var is_rainbow_glass = $("#rainbow_glass").is(':checked');
-                    var is_vr_glass = $("#vr_glass").is(':checked');
-                    var is_suit_red_tie = $("#suit_red_tie").is(':checked');
-                    var is_suit_purple_tie = $("#suit_purple_tie").is(':checked');
-                    var is_suit_green_tie = $("#suit_green_tie").is(':checked');
-                    var is_mcd = $("#mcd").is(':checked');
-                    var is_kfc = $("#kfc").is(':checked');
+  <footer>Fan-made tool. Art and metadata come from the official CyberKongz API.</footer>
+</div>
 
-                    var c = document.getElementById("myCanvas");
-                    var ctx = c.getContext("2d");
+<script src="https://cdn.jsdelivr.net/npm/gif.js.optimized/dist/gif.min.js"></script>
+<script>
+(() => {
+  // ---------- config ----------
+  const SIZE = 680;
+  const CDN = "https://cyberkongz.fra1.cdn.digitaloceanspaces.com/site/assets/images/";
+  const METADATA_API = "https://kongz.herokuapp.com/api/metadata/";
+  const EVO_CONTRACT = "0x7b1a5e0807383f84a66c8a1b1af494061a169336";
+  const RPC = "https://ethereum-rpc.publicnode.com";
+  const FRAME_COUNT = 22;
+  const FRAME_DELAY = 100;
+  // Browsers won't let a canvas use images from file:// pages, so when the page is opened
+  // straight from disk, load the overlay parts from the hosted copy, which sends CORS headers.
+  const HOSTED = "https://cyberkongz-custom-pfp.vercel.app/";
+  const ASSET_BASE = location.protocol === "file:" ? HOSTED : "";
+  const asset = path => ASSET_BASE + path;
 
-                    var imageObj = new Image();
-                    imageObj.crossOrigin = "Anonymous";
-                    imageObj.src = url;
-                    imageObj.onload = function() {
-                        // Draw the base image (URL image) on the canvas
-                        ctx.drawImage(imageObj, 0, 0, 680, 680);
+  // Overlay assets are served from this site. "babyOffset" shifts a layer for Baby/Evo heads.
+  const SLOTS = [
+    { key: "outfit", title: "Outfit", options: [
+      { id: "none", label: "None" },
+      { id: "santa_coat", label: "Santa Coat", src: "Santa_Coat.png" },
+      { id: "suit", label: "Suit · Black Tie", src: "Kongz-Suit.png" },
+      { id: "suit_red", label: "Suit · Red Tie", src: "bebe_suit_red_tie.png" },
+      { id: "suit_purple", label: "Suit · Purple Tie", src: "bebe_suit_purple_tie.png" },
+      { id: "suit_green", label: "Suit · Green Tie", src: "bebe_suit_green_tie.png" },
+    ]},
+    { key: "hat", title: "Headwear", options: [
+      { id: "none", label: "None" },
+      { id: "santa_hat", label: "Santa Hat", src: "Santa_Hat.png" },
+      { id: "mcd", label: "McDonald's Cap", src: "McD.png" },
+      { id: "kfc", label: "KFC Cap", src: "RedHat.png" },
+    ]},
+    { key: "eyes", title: "Eyewear", options: [
+      { id: "none", label: "None" },
+      { id: "rainbow", label: "Rainbow Glasses", src: "rainbow_glass.png", babyOffset: -20 },
+      { id: "shades", label: "Animated Shades", frames: i => `shades/shade${i}.png`, animated: true },
+      { id: "vr", label: "Rainbow VR", frames: i => `vr/RainbowVR${i}.png`, animated: true },
+    ]},
+  ];
+  const DRAW_ORDER = ["outfit", "hat", "eyes"];
 
-                        // Function to load and draw an image with a callback to ensure order
-                        function drawImage(src, callback, x=0, y=0) {
-                            var img = new Image();
-                            img.src = src;
-                            img.crossOrigin = "Anonymous";
-                            img.onload = function() {
-                                ctx.drawImage(img, x + 0, y + 0, 680, 680);
-                                callback();
-                            };
-                        }
+  // ---------- state ----------
+  const state = {
+    id: null,
+    meta: null,
+    originalUrl: null,
+    evolvedUrl: null,
+    version: "original",
+    picks: { outfit: "none", hat: "none", eyes: "none" },
+    frame: 1,
+    loadToken: 0,
+  };
 
-                        // Draw the Santa coat first if checked
-                        function drawCoat() {
-                            if (is_santa_coat) {
-                                drawImage(santa_coat_image, drawSuit);
-                            } else {
-                                drawSuit();
-                            }
-                        }
+  // ---------- helpers ----------
+  const $ = id => document.getElementById(id);
+  const canvas = $("canvas");
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
 
-                        // Draw the suit second if checked
-                        function drawSuit() {
-                            if (is_suit) {
-                                drawImage(suit_image, drawHat);
-                            } else if (is_suit_red_tie) {
-                                drawImage(suit_red_tie_image, drawHat);
-                            } else if (is_suit_purple_tie) {
-                                drawImage(suit_purple_tie_image, drawHat);
-                            } else if (is_suit_green_tie) {
-                                drawImage(suit_green_tie_image, drawHat);
-                            } else {
-                                drawHat();
-                            }
-                        }
+  // Some hosts (the S3 bucket for Evo art) send CORS headers only when the request has an Origin,
+  // and don't send "Vary: Origin". A copy the browser cached from a plain request
+  // (e.g. the user opened the image elsewhere) then fails the canvas CORS check. So if a
+  // remote image fails, retry once with a cache-busting param to force a fresh CORS request.
+  const imgCache = new Map();
+  function fetchImage(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("Failed to load " + url));
+      img.src = url;
+    });
+  }
+  function loadImage(src) {
+    if (!imgCache.has(src)) {
+      const remote = /^https?:/.test(src);
+      const p = fetchImage(src).catch(err => {
+        if (!remote) throw err;
+        return fetchImage(src + (src.includes("?") ? "&" : "?") + "_cb=" + Date.now());
+      });
+      p.catch(() => imgCache.delete(src));
+      imgCache.set(src, p);
+    }
+    return imgCache.get(src);
+  }
 
-                        // Draw the Santa hat last if checked
-                        function drawHat() {
-                            if (is_santa_hat) {
-                                drawImage(santa_hat_image, drawRainbowGlass);
-                            } else if (is_mcd) {
-                                drawImage(mcd_image, drawRainbowGlass);
-                            } else if (is_kfc) {
-                                drawImage(kfc_image, drawRainbowGlass);
-                            } else {
-                                drawRainbowGlass();
-                            }
-                        }
+  const isBaby = id => id > 1000;
+  const option = (slot, id) => SLOTS.find(s => s.key === slot).options.find(o => o.id === id);
+  const currentBaseUrl = () => state.version === "evolved" && state.evolvedUrl ? state.evolvedUrl : state.originalUrl;
+  const animatedPick = () => { const o = option("eyes", state.picks.eyes); return o && o.animated ? o : null; };
 
-                        function drawRainbowGlass() {
-                            if (is_rainbow_glass) {
-                                y = 0
-                                if (id >= 1000) {
-                                    x = -20;
-                                    y = -20;
-                                }
-                                drawImage(rainbow_glass_image, updateImageFromCanvas, x, y);
-                            } else if (is_vr_glass) {
-                                y = 0
-                                if (id >= 1000) {
-                                    x = -20;
-                                    y = -20;
-                                }
-                                drawImage(vr_glass_image, updateImageFromCanvas, x, y);
-                            } else {
-                                updateImageFromCanvas();
-                            }
-                        }
+  function layerSrc(opt, frame) {
+    if (!opt || opt.id === "none") return null;
+    return asset(opt.frames ? opt.frames(frame) : opt.src);
+  }
 
-                        // Start the drawing process
-                        drawCoat();
-                    };
+  async function onEvoContract(id) {
+    const data = "0x6352211e" + id.toString(16).padStart(64, "0"); // ownerOf(uint256)
+    try {
+      const res = await fetch(RPC, {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: EVO_CONTRACT, data }, "latest"] }),
+      });
+      const json = await res.json();
+      if (json.error || !json.result || json.result === "0x") return false;
+      return /[1-9a-f]/i.test(json.result.slice(2));
+    } catch { return null; } // unknown
+  }
 
+  // ---------- rendering ----------
+  async function composeTo(targetCtx, frame) {
+    const layers = [currentBaseUrl()];
+    const offsets = [0];
+    for (const key of DRAW_ORDER) {
+      const opt = option(key, state.picks[key]);
+      const src = layerSrc(opt, frame);
+      if (src) { layers.push(src); offsets.push(isBaby(state.id) && opt.babyOffset ? opt.babyOffset : 0); }
+    }
+    const imgs = await Promise.all(layers.map(loadImage));
+    targetCtx.clearRect(0, 0, SIZE, SIZE);
+    imgs.forEach((img, i) => targetCtx.drawImage(img, offsets[i], offsets[i], SIZE, SIZE));
+  }
 
-                }
+  let animTimer = null;
+  let renderSeq = 0;
+  async function render() {
+    const seq = ++renderSeq;
+    stopAnim();
+    if (!state.originalUrl) return;
+    const anim = animatedPick();
+    try {
+      if (anim) {
+        // preload frames so the loop is smooth
+        await Promise.all(Array.from({ length: FRAME_COUNT }, (_, i) => loadImage(asset(anim.frames(i + 1)))));
+        if (seq !== renderSeq) return;
+        await composeTo(ctx, state.frame);
+        if (seq !== renderSeq) return;
+        animTimer = setInterval(async () => {
+          state.frame = state.frame % FRAME_COUNT + 1;
+          await composeTo(ctx, state.frame);
+        }, FRAME_DELAY);
+      } else {
+        await composeTo(ctx, 1);
+      }
+      $("stage").classList.remove("error");
+    } catch (e) {
+      console.error(e);
+      if (seq === renderSeq) { $("stage").classList.add("error"); $("errMsg").textContent = "Couldn't load an image layer."; }
+    } finally {
+      if (seq === renderSeq) $("stage").classList.remove("busy");
+    }
+    $("downloadGif").disabled = !anim;
+    $("downloadGif").title = anim ? "" : "Choose animated eyewear to enable";
+  }
+  function stopAnim() { if (animTimer) { clearInterval(animTimer); animTimer = null; } }
 
-                function updateImageFromCanvas() {
-                    var c = document.getElementById("myCanvas");
-                    var dataUrl = c.toDataURL("image/png"); // Get the image from canvas as Data URL
-                    $('#image').attr('src', dataUrl); // Update the <img> src with the canvas image
-                }
-                $('#id').keypress(function(event){
-                    if(event.keyCode == 13){
-                        drawImage();
-                    }
-                });
-                $('#btn').click(function(){
-                    drawImage();
-                });
+  // ---------- loading a kong ----------
+  async function loadKong(id) {
+    id = parseInt(id, 10);
+    if (!(id >= 1 && id <= 4000)) { flashError("IDs go from 1 to 4000."); return; }
+    const token = ++state.loadToken;
+    state.id = id;
+    state.meta = null;
+    state.evolvedUrl = null;
+    state.originalUrl = CDN + (isBaby(id) ? "baby/" : "genesis/") + id + ".png";
+    $("kongId").value = id;
+    history.replaceState(null, "", "#" + id);
+    $("stage").classList.add("busy");
+    $("stage").classList.remove("error");
+    $("kongName").textContent = (isBaby(id) ? "Baby Kong #" : "Genesis Kong #") + id;
+    $("badges").innerHTML = "";
+    $("links").innerHTML = "";
+    $("traits").innerHTML = '<div class="empty">Loading traits…</div>';
 
-                $('input[type="checkbox"]').change(function(){
-                    drawImage();
-                });
+    let meta = null;
+    try {
+      const res = await fetch(METADATA_API + id);
+      if (res.ok) meta = await res.json();
+    } catch (e) { console.warn("metadata failed", e); }
+    if (token !== state.loadToken) return;
+    state.meta = meta;
 
-                $('#download').click(function(){
-                    var c = document.getElementById("myCanvas");
-                    var dataUrl = c.toDataURL("image/png");
-                    var a = document.createElement('a');
-                    a.href = dataUrl;
-                    var id = $('#id').val();
-                    a.download = 'cyberkongz-custom-pfp-' + id + '.png';
-                    a.click();
-                });
+    const attrs = (meta && meta.attributes) || [];
+    const attr = name => (attrs.find(a => a.trait_type === name) || {}).value;
+    const evolved = attr("Evolved") === "Yes";
+    if (meta && meta.image && evolved && meta.image !== state.originalUrl) state.evolvedUrl = meta.image;
 
-                $('#download_gif').click(function() {
-                    var id = $('#id').val();
-                    var url = "https://cyberkongz.fra1.cdn.digitaloceanspaces.com/site/assets/images/";
-                    url += (id < 1000) ? "genesis/" : "baby/";
-                    url += id + ".png";
+    // default to evolved art when it exists
+    state.version = state.evolvedUrl ? "evolved" : "original";
+    state.evolutions = attr("Evolutions");
+    updateVersionUI();
+    updateMetaUI(meta, attrs, evolved);
+    render();
 
-                    var gifOption = $('input[name="gif_option"]:checked').val(); // "none", "shades", or "vr"
+    if (isBaby(id)) {
+      onEvoContract(id).then(onEvo => {
+        if (token !== state.loadToken || onEvo === null) return;
+        addBadge(onEvo ? "On Evo contract" : "Not migrated yet", onEvo ? "evo" : "warn",
+          onEvo ? "This baby lives on the new CyberKongz Evolution contract" : "Still on the original Genesis contract");
+      });
+    }
+  }
 
-                    if (gifOption === "none") {
-                        alert("Please select an animation option (Shades or VR) to create GIF.");
-                        return;
-                    }
+  function updateVersionUI() {
+    const evolutions = state.evolutions;
+    const baby = isBaby(state.id);
+    $("versions").classList.toggle("hidden", !baby);
+    if (!baby) return;
+    $("thumbOriginal").src = state.originalUrl;
+    $("thumbEvolved").src = state.evolvedUrl || state.originalUrl;
+    $("vEvolved").disabled = !state.evolvedUrl;
+    $("evoSub").textContent = state.evolvedUrl ? (evolutions ? `${evolutions} evolution${evolutions == 1 ? "" : "s"}` : "Evo art") : "Not evolved yet";
+    $("vOriginal").classList.toggle("active", state.version === "original");
+    $("vEvolved").classList.toggle("active", state.version === "evolved");
+  }
 
-                    const shadeCount = 22;
-                    const gif = new GIF({
-                        workers: 2,
-                        quality: 10,
-                        width: 680,
-                        height: 680
-                    });
+  function addBadge(text, cls = "", title = "") {
+    const b = document.createElement("span");
+    b.className = "badge " + cls;
+    b.textContent = text;
+    if (title) b.title = title;
+    $("badges").appendChild(b);
+  }
 
-                    const c = document.getElementById("myCanvas");
-                    const ctx = c.getContext("2d");
+  function updateMetaUI(meta, attrs, evolved) {
+    const id = state.id;
+    if (meta && meta.name) $("kongName").textContent = meta.name;
+    addBadge(isBaby(id) ? "Baby" : "Genesis", "green");
+    if (isBaby(id)) addBadge(evolved ? "Evolved" : "Unevolved", evolved ? "evo" : "");
+    const legendary = attrs.find(a => /legendary/i.test(String(a.value)) || /legendary/i.test(String(a.trait_type)));
+    if (legendary) addBadge("Legendary", "warn");
 
-                    const imageObj = new Image();
-                    imageObj.crossOrigin = "Anonymous";
-                    imageObj.src = url;
+    const links = [];
+    if (meta && meta.external_url) links.push(`<a href="${meta.external_url}" target="_blank" rel="noopener">CyberKongz ↗</a>`);
+    if (meta && meta.animation_url) links.push(`<a href="${meta.animation_url}" target="_blank" rel="noopener">3D viewer ↗</a>`);
+    $("links").innerHTML = links.join("");
 
-                    imageObj.onload = function () {
-                        let frame = 1;
-                        $('#gif_progress').text(`Creating ${gifOption} animation: 0/${shadeCount}`);
+    const shown = attrs.filter(a => a.display_type !== "date");
+    if (!shown.length) { $("traits").innerHTML = '<div class="empty">No traits found.</div>'; return; }
+    $("traits").innerHTML = "";
+    for (const a of shown) {
+      const el = document.createElement("div");
+      el.className = "trait" + (/^evo/i.test(a.trait_type) ? " evo" : "");
+      el.innerHTML = "<small></small><span></span>";
+      el.querySelector("small").textContent = a.trait_type || "Trait";
+      el.querySelector("span").textContent = a.value;
+      $("traits").appendChild(el);
+    }
+  }
 
-                        function drawNextFrame() {
-                            ctx.clearRect(0, 0, 680, 680);
-                            ctx.drawImage(imageObj, 0, 0, 680, 680);
+  function flashError(msg) {
+    $("progressLabel").textContent = msg;
+    setTimeout(() => { if ($("progressLabel").textContent === msg) $("progressLabel").textContent = ""; }, 2500);
+  }
 
-                            let loadAndDraw = (src, cb) => {
-                                const img = new Image();
-                                img.crossOrigin = "Anonymous";
-                                img.src = src;
-                                img.onload = () => {
-                                    ctx.drawImage(img, 0, 0, 680, 680);
-                                    cb();
-                                };
-                            };
+  // ---------- controls ----------
+  function buildControls() {
+    const root = $("controls");
+    for (const slot of SLOTS) {
+      const sec = document.createElement("div");
+      sec.className = "section";
+      sec.innerHTML = `<h3>${slot.title}</h3><div class="chips"></div>`;
+      const chips = sec.querySelector(".chips");
+      for (const opt of slot.options) {
+        const id = `${slot.key}_${opt.id}`;
+        const previewPath = opt.src || (opt.frames && opt.frames(1));
+        const preview = previewPath ? asset(previewPath) : null;
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `
+          <input type="radio" name="${slot.key}" id="${id}" value="${opt.id}" ${state.picks[slot.key] === opt.id ? "checked" : ""}/>
+          <label for="${id}">
+            <span class="thumb" ${preview ? `style="background-image:url('${preview}')"` : ""}>${preview ? "" : "∅"}</span>
+            ${opt.label}
+          </label>
+          ${opt.animated ? '<span class="tag">GIF</span>' : ""}`;
+        chips.appendChild(chip);
+      }
+      root.appendChild(sec);
+    }
+    root.addEventListener("change", e => {
+      if (e.target.type !== "radio") return;
+      state.picks[e.target.name] = e.target.value;
+      render();
+    });
+  }
 
-                            let layers = [];
+  // ---------- downloads ----------
+  function fileBase() {
+    const tag = isBaby(state.id) ? (state.version === "evolved" && state.evolvedUrl ? "evo" : "baby") : "genesis";
+    return `cyberkongz-${tag}-${state.id}`;
+  }
+  // Web Workers must come from the page's own origin; on file:// pages, build one from the hosted script.
+  let workerUrlPromise = null;
+  function workerUrl() {
+    if (!ASSET_BASE) return Promise.resolve("gif.worker.js");
+    return workerUrlPromise ||= fetch(asset("gif.worker.js"))
+      .then(r => r.blob())
+      .then(b => URL.createObjectURL(new Blob([b], { type: "application/javascript" })));
+  }
+  function triggerDownload(href, name) {
+    const a = document.createElement("a");
+    a.href = href; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
 
-                            if ($('#santa_coat').is(':checked')) layers.push(santa_coat_image);
-                            if ($('#suit').is(':checked')) layers.push(suit_image);
-                            else if ($('#suit_red_tie').is(':checked')) layers.push(suit_red_tie_image);
-                            else if ($('#suit_purple_tie').is(':checked')) layers.push(suit_purple_tie_image);
-                            else if ($('#suit_green_tie').is(':checked')) layers.push(suit_green_tie_image);
+  $("downloadPng").addEventListener("click", async () => {
+    const c = document.createElement("canvas");
+    c.width = c.height = SIZE;
+    const cx = c.getContext("2d");
+    cx.imageSmoothingEnabled = false;
+    try {
+      await composeTo(cx, animatedPick() ? state.frame : 1);
+      triggerDownload(c.toDataURL("image/png"), fileBase() + ".png");
+    } catch (e) { console.error(e); flashError("Download failed. An image layer was blocked."); }
+  });
 
-                            if ($('#santa_hat').is(':checked')) layers.push(santa_hat_image);
-                            else if ($('#mcd').is(':checked')) layers.push(mcd_image);
-                            else if ($('#kfc').is(':checked')) layers.push(kfc_image);
+  $("downloadGif").addEventListener("click", async () => {
+    const anim = animatedPick();
+    if (!anim) return;
+    if (typeof GIF === "undefined") { flashError("GIF library failed to load."); return; }
+    const btn = $("downloadGif");
+    btn.disabled = true;
+    const bar = $("progress"), fill = bar.querySelector("i"), label = $("progressLabel");
+    bar.classList.add("on");
+    const gif = new GIF({ workers: 2, quality: 10, width: SIZE, height: SIZE, workerScript: await workerUrl() });
+    const c = document.createElement("canvas");
+    c.width = c.height = SIZE;
+    const cx = c.getContext("2d");
+    cx.imageSmoothingEnabled = false;
+    try {
+      for (let f = 1; f <= FRAME_COUNT; f++) {
+        await composeTo(cx, f);
+        gif.addFrame(cx, { copy: true, delay: FRAME_DELAY });
+        fill.style.width = (f / FRAME_COUNT * 50) + "%";
+        label.textContent = `Drawing frames ${f}/${FRAME_COUNT}`;
+      }
+      gif.on("progress", p => { fill.style.width = (50 + p * 50) + "%"; label.textContent = `Encoding GIF ${Math.round(p * 100)}%`; });
+      gif.on("finished", blob => {
+        triggerDownload(URL.createObjectURL(blob), `${fileBase()}-${anim.id}.gif`);
+        label.textContent = "Done!";
+        setTimeout(() => { bar.classList.remove("on"); fill.style.width = 0; label.textContent = ""; }, 1500);
+        btn.disabled = false;
+      });
+      gif.render();
+    } catch (e) {
+      console.error(e);
+      flashError("GIF failed. An image layer was blocked.");
+      bar.classList.remove("on");
+      btn.disabled = false;
+    }
+  });
 
-                            if ($('#rainbow_glass').is(':checked')) layers.push(rainbow_glass_image);
-                            if ($('#vr_glass').is(':checked')) layers.push("https://cyberkongz-custom-pfp.vercel.app/vr/RainbowVR1.png"); // static overlay when not animating
+  // ---------- wiring ----------
+  document.querySelectorAll(".version").forEach(btn => btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    state.version = btn.dataset.version;
+    updateVersionUI();
+    render();
+  }));
+  $("searchForm").addEventListener("submit", e => { e.preventDefault(); loadKong($("kongId").value); });
+  $("randomBtn").addEventListener("click", () => loadKong(1 + Math.floor(Math.random() * 4000)));
+  window.addEventListener("hashchange", () => {
+    const id = parseInt(location.hash.slice(1), 10);
+    if (id && id !== state.id) loadKong(id);
+  });
 
-                            // Push animation frame last depending on option
-                            if (gifOption === "shades") {
-                                layers.push(`https://cyberkongz-custom-pfp.vercel.app/shades/shade${frame}.png`);
-                            } else if (gifOption === "vr") {
-                                layers.push(`https://cyberkongz-custom-pfp.vercel.app/vr/RainbowVR${frame}.png`);
-                            }
-
-                            function drawLayers(index) {
-                                if (index >= layers.length) {
-                                    gif.addFrame(ctx, {copy: true, delay: 100});
-                                    frame++;
-                                    $('#gif_progress').text(`Creating ${gifOption} animation: ${frame - 1}/${shadeCount}`);
-                                    if (frame <= shadeCount) {
-                                        drawNextFrame();
-                                    } else {
-                                        gif.on('finished', function(blob) {
-                                            const a = document.createElement('a');
-                                            a.href = URL.createObjectURL(blob);
-                                            a.download = `cyberkongz-${gifOption}-gif-${id}.gif`;
-                                            a.click();
-                                        });
-                                        gif.render();
-                                        $('#gif_progress').text('');
-                                    }
-                                    return;
-                                }
-                                loadAndDraw(layers[index], () => drawLayers(index + 1));
-                            }
-
-                            drawLayers(0);
-                        }
-
-                        drawNextFrame();
-                    };
-                });
-
-            });
-        </script>
-    </body>
+  buildControls();
+  loadKong(parseInt(location.hash.slice(1), 10) || 810);
+})();
+</script>
+</body>
 </html>
